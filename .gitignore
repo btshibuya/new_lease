@@ -1,3 +1,5 @@
 node_modules/
 *.png
 !docs/**/*.png
+!design/*.png
+!.claude/skills/**/*.png
