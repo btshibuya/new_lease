@@ -5,6 +5,7 @@
     python3 drift_check.py <フォルダまたはファイル> [...] [--strict]
 
 - 見つかったものは「候補」。正しい用法（例：「収集用 Excel」、見出しの左の印）もあるので、人が判断する。
+- 利用者が認めた例外（references/03-design-decisions.md の E）の行には `drift-ok` と書いておくと、候補から外れる。
 - --strict を付けると、「NG」の区分が1件でもあれば終了コード 1 を返す（自動テストに組み込む用）。
 - 対象：テキストのファイル（.js .ts .tsx .jsx .vue .svelte .html .css .scss .py .cs .xaml .vb .bas .cls .frm .java .kt .swift .go .rb .php .json .md .txt など）。
 """
@@ -72,7 +73,7 @@ def main(argv):
         except (UnicodeDecodeError, OSError):
             continue
         for no, line in enumerate(lines, 1):
-            if EXPLAINS_RULE.search(line):
+            if EXPLAINS_RULE.search(line) or 'drift-ok' in line:
                 continue
             for kind, name, rx, cond, why in RULES:
                 if cond is not None and not cond.search(line):
