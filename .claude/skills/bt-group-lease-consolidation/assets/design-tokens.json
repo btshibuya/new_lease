@@ -1,0 +1,93 @@
+{
+  "$comment": "グループ内リース連結仕訳アプリのデザインの値（言語・技術に依存しない）。正は design/DESIGN.md・design/style.css と、利用者の決定（references/03-design-decisions.md）。値を変えるときは、利用者の指示がある場合だけ。",
+  "font": {
+    "family": ["Meiryo UI", "BIZ UDPゴシック", "sans-serif"],
+    "numbers": "等幅（tabular-nums）",
+    "baseSizePx": 13.5,
+    "headingSizesPx": { "h1": 19, "h2": 15, "h3": 13.5 },
+    "headingMark": "h2 の左に 4px の corporate の印（残す。ボタンの左の線の禁止とは別）"
+  },
+  "colors": {
+    "navy": { "value": "#14254A", "use": "見出しの文字・ヘッダー下の線の起点・合計の強調" },
+    "navy2": { "value": "#192F5B", "use": "主ボタン・リンク（コーポレートカラーより濃い紺。利用者の指定）" },
+    "navyHover": { "value": "#0F1D3B", "use": "主ボタンを押す・乗せたとき" },
+    "corporate": { "value": "#2D56A4", "use": "ロゴの青。番号の丸・枠線・グラフの借手" },
+    "cyan": { "value": "#00A8EA", "use": "ロゴの水色。選択中・ヘッダー下の線の終点・グラフの貸手・リースの矢印" },
+    "cyanSoft": { "value": "#E6F6FD", "use": "選択中の背景・ボタンに乗せたとき" },
+    "cyanLine": { "value": "#A7DCF3", "use": "選択中の細い枠" },
+    "red": { "value": "#B72024", "use": "ロゴの赤。確認事項の件数・エラー・NG" },
+    "green": { "value": "#00754E", "use": "ロゴの緑。入力済み・一致・OK・グラフの差額" },
+    "soft": { "value": "#F2F7FC", "use": "地色" },
+    "soft2": { "value": "#EEF3FB", "use": "表の見出し" },
+    "line": { "value": "#D9D9D9", "use": "罫線" },
+    "line2": { "value": "#E3E3E3", "use": "区切り線" },
+    "text": { "value": "#262626", "use": "本文" },
+    "sub": { "value": "#595959", "use": "補足" },
+    "note": { "value": "#767676", "use": "注記" },
+    "hl": { "value": "#FFF2B3", "use": "移動先・参照箇所のハイライト（薄い黄）" },
+    "hlStrong": { "value": "#FFD84D", "use": "開いている値のハイライト（濃い黄）" },
+    "hlLine": { "value": "#E07B00", "use": "ハイライトの枠（オレンジ）" },
+    "bg": { "value": "#F7F9FC", "use": "画面の地" },
+    "surface": { "value": "#FFFFFF", "use": "カード・ヘッダー・ツリーの地" }
+  },
+  "headerLine": { "heightPx": 3, "gradient": ["navy", "corporate", "cyan"] },
+  "layout": {
+    "sidebarWidthPx": 250,
+    "sidebarWidthNarrowPx": 200,
+    "calcPanelWidthPx": 560,
+    "logoHeightPx": 30,
+    "formLabelWidthPx": 220,
+    "breakpoints": { "narrowPx": 1100, "phonePx": 760, "journalCardOneColumnBelowPx": 600 }
+  },
+  "button": {
+    "radiusPx": 7,
+    "border": "1px solid line",
+    "shadow": "0 1px 2px rgba(20,37,74,.08)",
+    "primaryShadow": "0 1px 3px rgba(20,37,74,.25)",
+    "hover": "背景 cyanSoft・枠 corporate・文字 navy",
+    "active": "1px 沈む・影なし",
+    "focus": "2px の cyan の輪郭",
+    "forbidden": ["左の色線", "平らな灰色の四角いボタン（マクロのフォーム風）"]
+  },
+  "selectedNavStep": {
+    "background": "cyanSoft",
+    "border": "1px の cyanLine（全周）",
+    "numberCircle": "corporate → cyan のグラデーション",
+    "forbidden": ["左の色線"]
+  },
+  "numberFormat": {
+    "align": "右寄せ",
+    "thousandsSeparator": ",",
+    "negativePrefix": "△",
+    "examples": ["1,234", "△1,234", "△1.91%"]
+  },
+  "chartSeries": {
+    "$comment": "グラフの系列の意味。配色を切り替えると値が変わる。",
+    "s1": "借手（corporate）",
+    "s2": "貸手（cyan）",
+    "s3": "差額（green）",
+    "s4": "navy",
+    "s5": "#7B9AD6",
+    "s6": "#6FCFF5",
+    "s7": "#4FA585",
+    "s8": "#8A96AD"
+  },
+  "palettes": {
+    "$comment": "配色の切替え。名前に製品名を使わない。『ライト』は作らない。既定は bt。",
+    "default": "bt",
+    "order": ["bt", "blue", "lightblue", "green", "red", "teal", "dark"],
+    "bt": { "label": "ビジネストラスト", "navy": "#14254A", "navy2": "#192F5B", "corporate": "#2D56A4", "cyan": "#00A8EA" },
+    "blue": { "label": "ブルー", "navy": "#1B3A6B", "navy2": "#2B579A", "navyHover": "#1E4380", "corporate": "#2B579A", "cyan": "#41A5EE", "cyanSoft": "#E9F2FC", "cyanLine": "#B9D7F5", "series": ["#2B579A", "#41A5EE", "#1B3A6B", "#6F93CF", "#7F9FD0", "#9CCBF3", "#2F86C9", "#8A96AD"] },
+    "lightblue": { "label": "ライトブルー", "navy": "#004578", "navy2": "#0078D4", "navyHover": "#005A9E", "corporate": "#0078D4", "cyan": "#28A8EA", "cyanSoft": "#E8F4FD", "cyanLine": "#A9D8F6", "series": ["#0078D4", "#28A8EA", "#004578", "#5AA9E6", "#6CB2EA", "#A6DCF7", "#1F8FD6", "#8A96AD"] },
+    "green": { "label": "グリーン", "navy": "#0E4429", "navy2": "#217346", "navyHover": "#185C37", "corporate": "#217346", "cyan": "#33C481", "cyanSoft": "#E9F6EE", "cyanLine": "#A8DCBF", "series": ["#217346", "#33C481", "#0E4429", "#6FB08A", "#7FB894", "#9FE0C0", "#2E8B57", "#8A96AD"] },
+    "red": { "label": "レッド", "navy": "#7A2A12", "navy2": "#B7472A", "navyHover": "#963A21", "corporate": "#C43E1C", "cyan": "#ED6C47", "cyanSoft": "#FDF0EB", "cyanLine": "#F4C2B2", "series": ["#C43E1C", "#ED6C47", "#7A2A12", "#E08A6A", "#E09A85", "#F6B9A5", "#A8462A", "#8A96AD"] },
+    "teal": { "label": "ティール", "navy": "#04443D", "navy2": "#077568", "navyHover": "#055A50", "corporate": "#077568", "cyan": "#2BB3A3", "cyanSoft": "#E7F5F3", "cyanLine": "#A4DCD5", "series": ["#077568", "#2BB3A3", "#04443D", "#5FB0A5", "#73B7AE", "#9FDED6", "#0E8A7B", "#8A96AD"] },
+    "dark": { "label": "ダーク", "navy": "#E8ECF5", "navy2": "#8FB0F0", "navyHover": "#6F95E0", "corporate": "#5B86D6", "cyan": "#3FC1F2", "cyanSoft": "#16324A", "cyanLine": "#2C5A7A", "soft": "#1E2430", "soft2": "#232A38", "line": "#3A4150", "line2": "#323946", "text": "#E8EAF0", "sub": "#B9BFCC", "note": "#959CAB", "red": "#FF7B7B", "green": "#5FD39A", "bg": "#121519", "surface": "#1A1E25", "hl": "#4A3F12", "hlStrong": "#6B5814", "hlLine": "#E0A040" }
+  },
+  "statusMarks": {
+    "done": { "mark": "✓", "color": "green" },
+    "attention": { "mark": "件数（赤い丸）", "color": "red" },
+    "empty": { "mark": "・", "color": "note" }
+  },
+  "alerts": { "info": "青", "warn": "黄", "ok": "緑", "err": "赤" }
+}
