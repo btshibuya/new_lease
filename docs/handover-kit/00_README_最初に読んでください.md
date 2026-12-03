@@ -14,10 +14,12 @@
 | `01_PROMPT_新しいセッションに貼るプロンプト.md` | 新しいアカウントのセッションに最初に貼る文（コピーして使う） |
 | `02_HANDOVER_引き継ぎ書.md` | 引き継ぎ書の写し（正は `project/docs/handover.md`。中身は同じ） |
 | `bt-group-lease-consolidation.skill` | 開発の方針のスキル（セールスポイント・デザイン・利用者の指摘と禁止事項・会計ロジック・作業のルール。言語に依存しない）。登録用。中身は `project/.claude/skills/bt-group-lease-consolidation/` から `evals/`（スキルの試験問題）を除いたもの |
-| `project/` | アプリの全ソース（作成時のコミット {{COMMIT}} の内容。スキルの `evals/`〔試験問題と採点基準〕だけは除いている。`repo.bundle` には入っている） |
+| `project/` | アプリの全ソース（作成時のコミット {{COMMIT}} の内容。スキルの `evals/`〔試験問題と採点基準〕だけは除いている。`repo.bundle` には入っている）。**小さい版の zip（`{{NAME}}_small.zip`）には入っていない**ので、展開したフォルダで `git clone repo.bundle project` を実行して作る（中身は同じ。`evals/` と履歴も入る） |
 | `repo.bundle` | 変更履歴つきのリポジトリ（`git clone repo.bundle new_lease` で元に戻せる） |
 | `MANIFEST.txt` | 作成時のコミット・確認の結果 |
-| `SHA256SUMS.txt` | ほかのすべてのファイルの SHA-256（フォルダが作成時のままかの確認用：`sha256sum -c SHA256SUMS.txt`） |
+| `SHA256SUMS.txt` | ほかのすべてのファイルの SHA-256（フォルダが作成時のままかの確認用：`sha256sum -c SHA256SUMS.txt`。小さい版では `sha256sum -c --ignore-missing SHA256SUMS.txt`） |
+
+zip は2種類あります：完全版 `{{NAME}}.zip` と、`project/` を除いた小さい版 `{{NAME}}_small.zip`（チャットに添付できる大きさの上限を超えるときに使う）。どちらも、ほかの中身は同じです。
 
 ## 2. デザインや仕様が変わらないようにする仕組み
 
@@ -55,7 +57,7 @@
    |---|---|---|
    | ① 元のリポジトリをそのまま使う（いちばんズレにくい） | 新しい Claude のアカウントに、今と同じ GitHub のアカウントを接続する。別の GitHub アカウントなら、元のリポジトリ `btshibuya/new_lease` の設定で、そのアカウントを共同作業者に招待する | プロンプト A |
    | ② 新しい GitHub のリポジトリに移す | GitHub で空のリポジトリを作り、下のコマンドで履歴ごと入れる（作業ブランチの内容が、新しいリポジトリの `main` になる） | プロンプト A（リポジトリ名を書き換える） |
-   | ③ GitHub を使わない | この zip をチャットに添付する | プロンプト B |
+   | ③ GitHub を使わない | この zip をチャットに添付する（大きすぎて添付できないときは、小さい版 `{{NAME}}_small.zip` を添付する） | プロンプト B |
 
    方法②のコマンド（このフォルダで実行。`<アカウント>` を書き換える）：
    ```

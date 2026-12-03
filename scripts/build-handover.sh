@@ -3,7 +3,9 @@
 #
 # 使い方（リポジトリの一番上で）：
 #   bash scripts/build-handover.sh <出力先の親フォルダ> [YYYYMMDD]
-#   例）bash scripts/build-handover.sh /tmp/out          → /tmp/out/handover_new_lease_<今日>/ と同じ名前の .zip
+#   例）bash scripts/build-handover.sh /tmp/out          → /tmp/out/handover_new_lease_<今日>/ と同じ名前の .zip、
+#                                                          小さい版 handover_new_lease_<今日>_small.zip（project/ を除く。チャットに添付する大きさの上限に備える。
+#                                                          project/ は git clone repo.bundle project で同じ中身を作れる）
 #
 # 中身（docs/handover.md §12）：
 #   00_README_最初に読んでください.md・01_PROMPT_新しいセッションに貼るプロンプト.md（docs/handover-kit/ のひな形から作る）、
@@ -32,7 +34,7 @@ HASH=$(git rev-parse --short HEAD)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-rm -rf "$B" "$OUTROOT/$NAME.zip"
+rm -rf "$B" "$OUTROOT/$NAME.zip" "$OUTROOT/${NAME}_small.zip"
 mkdir -p "$B/project"
 
 # 1. 全ソース（スキルの試験問題 evals/ は除く：受け取る立場の試験で答えを見せないため。repo.bundle には入っている）
@@ -110,15 +112,21 @@ M
 (cd "$OUTROOT" && python3 - "$NAME" <<'PY'
 import os, sys, zipfile
 name = sys.argv[1]
-with zipfile.ZipFile(f'{name}.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-    for root, dirs, files in os.walk(name):
-        dirs.sort()
-        for f in sorted(files):
-            p = os.path.join(root, f)
-            z.write(p, p)
+# 完全版と小さい版（project/ を除く）
+for dest, skip in ((f'{name}.zip', None), (f'{name}_small.zip', os.path.join(name, 'project'))):
+    with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
+        for root, dirs, files in os.walk(name):
+            if skip and (root == skip or root.startswith(skip + os.sep)):
+                continue
+            dirs.sort()
+            for f in sorted(files):
+                p = os.path.join(root, f)
+                z.write(p, p)
 PY
 )
 (cd "$B" && sha256sum -c --quiet SHA256SUMS.txt) && echo "SHA256SUMS：すべて一致"
 echo "npm test：$TESTS"
 echo "画面の比較：$SHOTS"
-echo "作成しました：$B と $OUTROOT/$NAME.zip（$(du -h "$OUTROOT/$NAME.zip" | cut -f1)）"
+echo "作成しました：$B"
+echo "  完全版：$OUTROOT/$NAME.zip（$(du -h "$OUTROOT/$NAME.zip" | cut -f1)）"
+echo "  小さい版（project/ なし）：$OUTROOT/${NAME}_small.zip（$(du -h "$OUTROOT/${NAME}_small.zip" | cut -f1)）"

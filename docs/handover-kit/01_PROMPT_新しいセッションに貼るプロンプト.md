@@ -30,15 +30,15 @@
 
 ## B：引継ぎフォルダだけで続ける場合（GitHub を使わない。方法③）
 
-この zip（{{NAME}}.zip）を添付して貼ってください。
+この zip（{{NAME}}.zip）を添付して貼ってください。大きすぎて添付できないときは、小さい版（{{NAME}}_small.zip）を添付し、プロンプトの zip の名前を書き換えてください。
 
 ```text
 添付の引継ぎフォルダ（{{NAME}}.zip）を使って、「グループ内リース連結仕訳」アプリ（HTML／JavaScript の静的 Web アプリ）の開発を、別のアカウントから引き継いで続けます。元のリポジトリにはアクセスできません。前のアカウントの会話の記憶と設定も引き継がれていません。次を必ず守ってください。
 
 1. 回答・途中経過・コードのコメント・文書は、すべて日本語で書くこと。
-2. zip を展開し、00_README_最初に読んでください.md → project/CLAUDE.md → project/docs/handover.md（全部。特に §0・§4・§6・§10・§12）→ project/.claude/skills/bt-group-lease-consolidation/SKILL.md の順で読み、作業内容に応じて references/ を読むこと。デザイン・UI/UX・仕様・セールスポイントは、自分の好みや一般的な作り方ではなく、これらの記載を正とすること。記憶や推測で補わず、書いていないことは私に確かめること。
+2. zip を展開し（project/ がなければ、展開したフォルダで git clone repo.bundle project を実行して作る）、00_README_最初に読んでください.md → project/CLAUDE.md → project/docs/handover.md（全部。特に §0・§4・§6・§10・§12）→ project/.claude/skills/bt-group-lease-consolidation/SKILL.md の順で読み、作業内容に応じて references/ を読むこと。デザイン・UI/UX・仕様・セールスポイントは、自分の好みや一般的な作り方ではなく、これらの記載を正とすること。記憶や推測で補わず、書いていないことは私に確かめること。
 3. 一から作り直さず、project/ のソースを元に続けること（履歴が必要なら git clone repo.bundle new_lease）。
-4. 作業の前に、SHA256SUMS.txt でフォルダが作成時のままかを確かめ、project/ で npm test（105件。計算結果の基準を含む）と node scripts/screenshots.cjs --compare /tmp/shots（画像23枚がすべて「変わった画素 0」、画面の構造も一致）を実行して、今の状態が基準どおりかを確かめること。結果を最初の報告に書くこと。動かせない環境なら「未確認」と書くこと。
+4. 作業の前に、SHA256SUMS.txt でフォルダが作成時のままかを確かめ（project/ を git clone で作った場合は sha256sum -c --ignore-missing SHA256SUMS.txt）、project/ で npm test（105件。計算結果の基準を含む）と node scripts/screenshots.cjs --compare /tmp/shots（画像23枚がすべて「変わった画素 0」、画面の構造も一致）を実行して、今の状態が基準どおりかを確かめること。結果を最初の報告に書くこと。動かせない環境なら「未確認」と書くこと。
 5. 最初の返答で、今回守る方針を3〜5行で復唱すること。
 6. 作業は1つずつ順番に行い、並列に行わないこと。追加の支出はしないこと。登録したテストデータは消さないこと。
 7. 計算結果の基準（project/tests/golden/）と画面の基準（project/docs/screenshots/：画像と画面の構造）は、私が了承した今の状態です。私が頼んでいない違いが出たらコードを直すこと。基準を作り直すのは、私が変更を了承したときだけにすること。
