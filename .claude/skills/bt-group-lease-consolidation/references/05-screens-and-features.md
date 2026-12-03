@@ -96,4 +96,4 @@
 4. 03 の禁止事項に1つも当たらない。
 5. 年度・四半期・月次 × 発生・累計のすべてで、全画面がエラーなく開く。
 6. 計算の基準（`assets/golden/sample-results.json`）と、テストデータの計算結果（仕訳の種類×会社×科目、検算の状態、注記の金額）が一致する。
-7. 画面の基準（`assets/screenshots/` の14枚）と並べて、骨組み・色・部品の形・文言・金額が同じ（同じ技術なら `scripts/screenshots.cjs --compare` で、変えていない画面は 0.00%）。
+7. 画面の基準（`assets/screenshots/` の14枚と `structure.json`）と並べて、骨組み・色・部品の形・文言・金額が同じ。`structure.json` の画面ごとのカードの見出し・表の列・ボタンの文言・押せる数値の有無がそろっている（同じ技術なら `scripts/screenshots.cjs --compare` で、変えていない画面は「変わった画素 0」、構造も一致）。

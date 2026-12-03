@@ -23,8 +23,11 @@ test('デザインの土台・ロゴ・見本の写しが design/ と同じ', ()
 
 test('仕様の基準（計算結果）と画面の基準（スクリーンショット）の写しがスキルにもある', () => {
   same('tests/golden/sample-results.json', `${SK}golden/sample-results.json`);
+  same('docs/screenshots/structure.json', `${SK}screenshots/structure.json`);
   const shots = readdirSync(new URL('docs/screenshots/', root)).filter((f) => f.endsWith('.png'));
   assert.ok(shots.length >= 14, `基準のスクリーンショットが足りません（${shots.length}枚）`);
+  const full = readdirSync(new URL('docs/screenshots/full/', root)).filter((f) => f.endsWith('.png'));
+  assert.ok(full.length >= 9, `画面全体の基準の画像が足りません（${full.length}枚）`);
   for (const f of shots) same(`docs/screenshots/${f}`, `${SK}screenshots/${f}`);
   const extra = readdirSync(new URL(`${SK}screenshots/`, root)).filter((f) => f.endsWith('.png') && !shots.includes(f));
   assert.deepEqual(extra, [], `スキルにだけある古い画像：${extra.join('、')}`);
