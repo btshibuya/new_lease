@@ -8,8 +8,11 @@
 // 基準は3種類（docs/screenshots/）：
 //   1. 画面の先頭の画像（14枚）：PC 1400×950（倍率1）の9画面＋計算の確認欄＋配色ダーク、スマホ 390×844（倍率2）の3画面。スキルの assets/screenshots/ にも写す
 //   2. 画面全体の画像（full/ の9枚）：PC の9画面を下の端まで。画面の下の方のカード・表の変化も見つける（大きいのでスキルには写さない）
+//      アプリは画面外のカードの描画を省く（content-visibility: auto）ため、撮るときだけ、すべてのカードを描くように切り替える（アプリは変えない）
 //   3. 画面の構造（structure.json）：画面ごとのカードの見出し・表の列の見出し・ボタンの文言・押せる数値の数・グラフの数・左ツリー、
+//      カードごとの「表の中身」（表の数・行の数・セルの文字の指紋）と「文字」（カードの全文字の数と指紋。グラフの目盛り・主な数値も含む）、
 //      主な部品の色と形（ボタンの角丸、主ボタンの紺、見出しの印、左の色線のある部品の一覧など）。フォントや環境の違いに左右されにくい。スキルにも写す
+//      ※画面の側で集計している数値（科目別集計表の右の列など）は計算結果の基準（npm test）では守られないため、ここで守る
 //
 // 目的：別のセッション・別のアカウントで開発を続けたときに、利用者が了承していない見た目・構成の変更（デザインのズレ）を見つけること。
 // 撮影の条件は毎回同じ：保存データを消したサンプルデータ、年度（2028年3月期）、配色ビジネストラスト、時刻 2026-12-03 10:00（日本時間）に固定、言語 ja-JP。
@@ -53,6 +56,15 @@ const SHOTS = [
 function collectStructure() {
   const txt = (e) => (e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : '');
   const tally = (arr) => { const o = {}; for (const a of arr) if (a) o[a] = (o[a] || 0) + 1; return o; };
+  // 文字の指紋（FNV-1a 32bit）。中身が1文字でも変われば値が変わる
+  const fp = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  const tableBody = (c) => {
+    const ts = [...c.querySelectorAll('table')];
+    if (!ts.length) return '（表なし）';
+    const rows = ts.flatMap((t) => [...t.querySelectorAll('tr')]);
+    const cells = rows.map((r) => [...r.querySelectorAll('th, td')].map(txt).join('\t')).join('\n');
+    return `表${ts.length}・行${rows.length}・指紋 ${fp(cells)}`;
+  };
   const main = document.querySelector('#main');
   const cards = [...main.querySelectorAll('section.card')].map((c) => ({
     見出し: txt(c.querySelector('h2')),
@@ -63,6 +75,8 @@ function collectStructure() {
     入力欄の見出し: [...c.querySelectorAll('label')].map(txt).filter(Boolean).slice(0, 60),
     押せる数値: c.querySelectorAll('.v, .vcell').length,
     グラフ: c.querySelectorAll('svg').length,
+    表の中身: tableBody(c),
+    文字: (() => { const t = txt(c); return `${t.length}字・指紋 ${fp(t)}`; })(),
   }));
   return {
     手順の見出し: txt(main.querySelector('.step-title, h1')),
@@ -91,7 +105,7 @@ function collectStyles() {
     ヘッダー: pick('.app-header', ['backgroundColor', 'minHeight']),
     ヘッダーの下の線: (() => { const e = document.querySelector('.app-header'); return e ? getComputedStyle(e, '::after').backgroundImage : '（なし）'; })(),
     左ツリーの幅: pick('.sidebar', ['width']),
-    選択中の手順: pick('.nav-step.on .nav-head', ['backgroundColor', 'borderTopColor', 'borderLeftWidth', 'borderLeftColor', 'borderRadius']),
+    選択中の手順: pick('.nav-step.on .nav-head', ['backgroundColor', 'borderTopColor', 'borderLeftWidth', 'borderLeftColor', 'borderRadius', 'boxShadow', 'color', 'fontWeight']),
     ボタン: pick('.btn:not(.btn-primary):not(.btn-link)', ['borderRadius', 'backgroundColor', 'borderTopColor', 'borderLeftWidth', 'boxShadow', 'color']),
     主ボタン: pick('.btn-primary', ['borderRadius', 'backgroundColor', 'borderLeftWidth', 'boxShadow', 'color']),
     カード: pick('section.card', ['borderRadius', 'borderLeftWidth', 'borderTopColor', 'backgroundColor', 'boxShadow']),
@@ -181,9 +195,13 @@ function diffJson(a, b, p = '') {
         structure.主な部品 = structure.主な部品 || {};
         for (const [k, v] of Object.entries(st)) if (!structure.主な部品[k] || structure.主な部品[k] === '（この画面にない）') structure.主な部品[k] = v;
       }
+      // 画面全体の画像：画面外のカードも描く（撮影のときだけ。アプリの content-visibility: auto を一時的に無効にする）
+      // （アプリの CSP はインラインの <style> を禁止しているため、JavaScript から要素の style を直接設定する。撮り終えたら元に戻す）
+      if (extra === 'full') { await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) if (getComputedStyle(e).contentVisibility === 'auto') { e.style.setProperty('content-visibility', 'visible', 'important'); e.dataset.shotVisible = '1'; } }); await p.waitForTimeout(500); }
       if (extra === 'panel') structure.計算の確認欄 = await p.evaluate(() => { const e = document.querySelector('.panel'); const s = getComputedStyle(e); return { 幅: s.width, 見出し: [...e.querySelectorAll('h3, b, th')].slice(0, 12).map((x) => x.textContent.trim()) }; });
       const buf = await p.screenshot({ animations: 'disabled', caret: 'hide', fullPage: extra === 'full' });
       if (extra === 'dark') { await p.selectOption('#palette', 'bt'); await p.waitForTimeout(300); }
+      if (extra === 'full') await p.evaluate(() => { for (const e of document.querySelectorAll('[data-shot-visible]')) { e.style.removeProperty('content-visibility'); delete e.dataset.shotVisible; } });
       const dest = path.join(OUT, `${file}.png`);
       fs.writeFileSync(dest, buf);
       if (!compare && extra !== 'full' && fs.existsSync(path.dirname(SKILL_COPY))) { fs.mkdirSync(SKILL_COPY, { recursive: true }); fs.writeFileSync(path.join(SKILL_COPY, `${file}.png`), buf); }
@@ -203,9 +221,12 @@ function diffJson(a, b, p = '') {
   if (compare) {
     fs.writeFileSync(path.join(OUT, 'structure.json'), sText);
     const basePath = path.join(BASELINE, 'structure.json');
-    const sd = fs.existsSync(basePath) ? diffJson(JSON.parse(fs.readFileSync(basePath, 'utf8')), JSON.parse(sText)).filter((x) => !x.startsWith('$comment')) : ['基準の構造（structure.json）がありません'];
+    const baseS = fs.existsSync(basePath) ? JSON.parse(fs.readFileSync(basePath, 'utf8')) : null;
+    // 「カード › 3」のような番号に、基準でのカードの見出しを添える（どのカードかを分かりやすくする）
+    const named = (x) => x.replace(/^画面 › (.+?) › カード › (\d+) › /, (m, pg, i) => { const hd = baseS?.画面?.[pg]?.カード?.[i]?.見出し; return `画面 › ${pg} › カード ${Number(i) + 1}${hd ? `「${hd}」` : ''} › `; });
+    const sd = baseS ? diffJson(baseS, JSON.parse(sText)).filter((x) => !x.startsWith('$comment')).map(named) : ['基準の構造（structure.json）がありません'];
     if (sd.length) changed++;
-    results.push('', sd.length ? `画面の構造：基準と ${sd.length} か所違う　← 確認\n${sd.slice(0, 60).map((x) => `  ${x}`).join('\n')}${sd.length > 60 ? '\n  …' : ''}` : '画面の構造：基準と一致（見出し・表の列・ボタン・押せる数値の数・主な部品の色と形）');
+    results.push('', sd.length ? `画面の構造：基準と ${sd.length} か所違う　← 確認\n${sd.slice(0, 60).map((x) => `  ${x}`).join('\n')}${sd.length > 60 ? '\n  …' : ''}` : '画面の構造：基準と一致（見出し・表の列・ボタン・押せる数値の数・表の中身と文字の指紋・主な部品の色と形）');
   } else {
     fs.writeFileSync(path.join(BASELINE, 'structure.json'), sText);
     if (fs.existsSync(path.dirname(SKILL_COPY))) fs.writeFileSync(path.join(SKILL_COPY, 'structure.json'), sText);

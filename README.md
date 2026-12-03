@@ -17,6 +17,7 @@ npm test           # 自動テスト（設例の期待値、全方針の組合�
 node scripts/bench.mjs   # 計算・集計の処理時間の計測（性能が劣化していないかの確認）
 node scripts/smoke.cjs   # 全画面×年度・四半期・月次を開いてエラーがないかの確認（Playwright が必要）
 node scripts/screenshots.cjs --compare /tmp/shots   # 全画面を撮り、デザインの基準（docs/screenshots/）と比べる（Playwright が必要）
+bash scripts/build-handover.sh /tmp/out             # 別のアカウントへ引き継ぐための引継ぎフォルダと zip を作る（docs/handover.md §12）
 ```
 
 `npm test` には、テストデータの計算結果を了承済みの基準（`tests/golden/sample-results.json`）と比べるテストと、デザイン・基準の写しの一致のテストも含まれます。基準を作り直すのは、利用者が計算・デザインの変更を了承したときだけです（`node scripts/update-golden.mjs`、`node scripts/screenshots.cjs`）。
@@ -65,8 +66,8 @@ app/src/engine/   共通部品（計算・仕訳生成・検算。UIに依存し
   sample*.js      サンプル・テスト用データ（会社7社・契約52件・注記の収集値）
 app/src/ui/       画面（カスタマイズ層：画面・帳票レイアウト）
 tests/            自動テスト（golden/：計算結果の基準）
-scripts/          ローカルサーバー・処理時間の計測・画面の確認・画面の基準の撮影と比較・計算の基準の作り直し
-docs/             要件定義書・引き継ぎ書・画面の基準（screenshots/）
+scripts/          ローカルサーバー・処理時間の計測・画面の確認・画面の基準の撮影と比較・計算の基準の作り直し・引継ぎフォルダの作成
+docs/             要件定義書・引き継ぎ書・画面の基準（screenshots/）・引継ぎフォルダのひな形（handover-kit/）
 design/           デザインの正（ビジネストラストのデザイン）
 .claude/skills/   開発の方針をまとめたスキル（言語に依存しない）
 ```
